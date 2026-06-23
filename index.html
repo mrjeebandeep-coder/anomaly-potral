@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booth 247 · Anomaly Portal</title>
+    <!-- Font & Icons (Google) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        :root {
+            --bg: #f0f4f9;
+            --card: #ffffff;
+            --primary: #0b2b4a;
+            --primary-light: #1a4b75;
+            --accent: #2a7de1;
+            --accent-glow: #4a8ef5;
+            --text: #1a2634;
+            --text-soft: #3e4a5a;
+            --border: #e6edf4;
+            --shadow: 0 12px 28px -8px rgba(0, 20, 40, 0.12);
+            --radius: 20px;
+            --transition: 0.25s ease;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            padding-top: 72px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- NAVBAR (glass) --- */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(11, 43, 74, 0.85);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            padding: 14px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .navbar h1 {
+            color: white;
+            font-size: 22px;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .navbar h1 i {
+            color: #7bb3ff;
+            font-size: 26px;
+        }
+
+        .menu-btn {
+            color: white;
+            font-size: 28px;
+            cursor: pointer;
+            transition: var(--transition);
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 40px;
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .menu-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: scale(1.02);
+        }
+
+        /* --- SIDE MENU (smooth) --- */
+        .side-menu {
+            position: fixed;
+            top: 0;
+            right: -300px;
+            width: 280px;
+            height: 100%;
+            background: var(--card);
+            box-shadow: -8px 0 30px rgba(0, 0, 0, 0.12);
+            transition: right 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 1001;
+            padding: 80px 20px 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            border-left: 1px solid var(--border);
+        }
+
+        .side-menu.active {
+            right: 0;
+        }
+
+        .side-menu .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 22px;
+            font-size: 28px;
+            color: var(--text-soft);
+            cursor: pointer;
+            transition: var(--transition);
+            background: var(--bg);
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 30px;
+        }
+
+        .side-menu .close-btn:hover {
+            background: #eef2f7;
+            color: #c00;
+        }
+
+        .side-menu a {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 18px;
+            border-radius: 14px;
+            text-decoration: none;
+            color: var(--text);
+            font-weight: 500;
+            font-size: 16px;
+            transition: var(--transition);
+            border: 1px solid transparent;
+        }
+
+        .side-menu a i {
+            width: 24px;
+            color: var(--primary-light);
+            font-size: 18px;
+        }
+
+        .side-menu a:hover {
+            background: #eaf1fb;
+            border-color: var(--border);
+            color: var(--primary);
+            transform: translateX(4px);
+        }
+
+        /* --- PAGES --- */
+        .page {
+            display: none;
+            padding: 24px 28px 40px;
+            max-width: 1360px;
+            margin: 0 auto;
+            width: 100%;
+            animation: fadeSlide 0.4s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeSlide {
+            0% { opacity: 0; transform: translateY(10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- DASHBOARD --- */
+        .welcome-card {
+            background: linear-gradient(145deg, #0b2b4a, #1a4b75);
+            color: white;
+            padding: 48px 32px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 28px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome-card::after {
+            content: "✦";
+            position: absolute;
+            right: 20px;
+            bottom: -10px;
+            font-size: 120px;
+            opacity: 0.06;
+            color: white;
+        }
+
+        .welcome-card h2 {
+            font-size: 36px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+            margin-bottom: 8px;
+        }
+
+        .welcome-card p {
+            font-size: 18px;
+            opacity: 0.8;
+            font-weight: 400;
+        }
+
+        .instruction-card {
+            background: var(--card);
+            padding: 32px 28px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .instruction-card h3 {
+            font-size: 22px;
+            color: var(--primary);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .instruction-card p {
+            color: var(--text-soft);
+            line-height: 1.6;
+            font-size: 16px;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            align-self: flex-start;
+            box-shadow: 0 4px 10px rgba(11, 43, 74, 0.2);
+        }
+
+        .btn i {
+            font-size: 18px;
+        }
+
+        .btn:hover {
+            background: #143b5e;
+            transform: scale(1.02);
+            box-shadow: 0 8px 18px rgba(11, 43, 74, 0.25);
+        }
+
+        /* --- VOTER TABLE (glass) --- */
+        .voter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+
+        .voter-header h2 {
+            font-size: 26px;
+            font-weight: 600;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .voter-header h2 span {
+            background: var(--primary);
+            color: white;
+            font-size: 16px;
+            padding: 2px 14px;
+            border-radius: 40px;
+            font-weight: 500;
+        }
+
+        .search-box {
+            width: 100%;
+            max-width: 380px;
+            padding: 14px 20px 14px 48px;
+            font-size: 15px;
+            border: 2px solid var(--border);
+            border-radius: 60px;
+            outline: none;
+            background: var(--card) url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="%237a8a9e" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>') no-repeat 18px center;
+            background-size: 20px;
+            transition: var(--transition);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+        }
+
+        .search-box:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(42, 125, 225, 0.12);
+        }
+
+        .table-responsive {
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            overflow: hidden;
+            overflow-x: auto;
+            max-height: 70vh;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14.5px;
+            min-width: 720px;
+        }
+
+        thead {
+            background: var(--primary);
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+        }
+
+        th {
+            padding: 16px 18px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+            text-align: left;
+            font-size: 13px;
+            text-transform: uppercase;
+            opacity: 0.9;
+        }
+
+        td {
+            padding: 14px 18px;
+            border-bottom: 1px solid #eef2f7;
+            vertical-align: middle;
+            color: var(--text);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: #f7faff;
+        }
+
+        .badge-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .anomaly-badge {
+            background: #e03a4e;
+            color: white;
+            padding: 4px 14px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 2px 6px rgba(224, 58, 78, 0.25);
+            display: inline-block;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .anomaly-badge:hover {
+            background: #c62d40;
+            transform: scale(1.06);
+            box-shadow: 0 4px 12px rgba(224, 58, 78, 0.35);
+        }
+
+        .epic-code {
+            font-family: 'Inter', monospace;
+            font-weight: 500;
+            letter-spacing: 0.2px;
+            color: var(--primary-light);
+        }
+
+        .slno-cell {
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        /* --- MODAL (elegant) --- */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.35);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.25s ease;
+        }
+
+        @keyframes fadeIn {
+            0% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+
+        .modal-content {
+            background: var(--card);
+            padding: 32px 30px 36px;
+            border-radius: 28px;
+            max-width: 580px;
+            width: 92%;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.2);
+            position: relative;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            0% { transform: translateY(30px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 18px;
+            right: 22px;
+            font-size: 28px;
+            cursor: pointer;
+            color: #8f9daf;
+            transition: var(--transition);
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 30px;
+        }
+
+        .modal-close:hover {
+            background: #f0f4f9;
+            color: #c00;
+        }
+
+        .anomaly-title {
+            font-size: 26px;
+            font-weight: 600;
+            color: var(--primary);
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 16px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .anomaly-title i {
+            color: var(--accent);
+        }
+
+        .anomaly-detail-box {
+            background: #f6faff;
+            border-left: 5px solid var(--accent);
+            padding: 20px 22px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+        }
+
+        .odia-text {
+            font-size: 17px;
+            font-weight: 500;
+            color: #0b2b4a;
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        .eng-text {
+            font-size: 15px;
+            color: var(--text-soft);
+            border-top: 1px dashed #dce5ef;
+            padding-top: 14px;
+            line-height: 1.5;
+        }
+
+        .eng-text b {
+            color: var(--primary);
+        }
+
+        /* responsive */
+        @media (max-width: 640px) {
+            .navbar h1 { font-size: 18px; }
+            .welcome-card h2 { font-size: 28px; }
+            .voter-header { flex-direction: column; align-items: stretch; }
+            .search-box { max-width: 100%; }
+            .btn { align-self: stretch; justify-content: center; }
+            .side-menu { width: 260px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <h1><i class="fas fa-circle-nodes"></i> Booth 247 · Anomaly</h1>
+        <div class="menu-btn" onclick="toggleMenu()">
+            <i class="fas fa-bars"></i>
+        </div>
+    </nav>
+
+    <!-- SIDE MENU -->
+    <div id="sideMenu" class="side-menu">
+        <span class="close-btn" onclick="toggleMenu()"><i class="fas fa-xmark"></i></span>
+        <a onclick="navigate('dashboard')"><i class="fas fa-house-chimney"></i> Dashboard</a>
+        <a onclick="navigate('voters')"><i class="fas fa-users"></i> 123 Anomaly Voters</a>
+        <div style="margin-top: auto; border-top: 1px solid var(--border); padding-top: 16px; font-size: 13px; color: var(--text-soft); opacity: 0.7; padding-left: 18px;">
+            <i class="fas fa-shield-alt"></i> v2.0 · resolution portal
+        </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dashboard" class="page active">
+        <div class="welcome-card">
+            <h2>Welcome to Booth 247</h2>
+            <p>Anomaly data resolution · 123 flagged records</p>
+        </div>
+        <div class="instruction-card">
+            <h3><i class="fas fa-bullseye" style="color: var(--accent);"></i> Quick guide</h3>
+            <p>Open the <strong>Voter List</strong> from the menu. Use the search bar to find any voter by SL NO, EPIC or name.  
+            Click on any red <strong>Category Code</strong> (e.g. L‑A, L‑B1) to see the exact anomaly reason in Odia &amp; English.</p>
+            <button class="btn" onclick="navigate('voters')"><i class="fas fa-arrow-right"></i> Go to Voter List</button>
+        </div>
+    </div>
+
+    <!-- VOTERS PAGE -->
+    <div id="voters" class="page">
+        <div class="voter-header">
+            <h2><i class="fas fa-list-check"></i> Anomaly Voters <span>123</span></h2>
+            <input type="text" id="searchInput" class="search-box" placeholder="Search by SL NO, EPIC, Name..." onkeyup="searchVoters()">
+        </div>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>SL NO</th>
+                        <th>EPIC NO</th>
+                        <th>NAME</th>
+                        <th>CATEGORY</th>
+                        <th>RELATIVE</th>
+                        <th>RELATION</th>
+                        <th>ANOMALY CODE</th>
+                    </tr>
+                </thead>
+                <tbody id="voterTableBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- MODAL -->
+    <div id="anomalyModal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal()"><i class="fas fa-xmark"></i></span>
+            <div class="anomaly-title"><i class="fas fa-triangle-exclamation"></i> <span id="modalTitle">Anomaly Details</span></div>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <script>
+        // --- DICTIONARY (same as original) ---
+        const anomalyDetails = {
+            "L-A": { odia: "୧. ନାମ / ଲିଙ୍ଗ / ବୟସ ଅସଙ୍ଗତି ଅଟନ୍ତି ।", eng: "Your Name/Age/Sex in the last SIR does not match the name in the current eRoll." },
+            "L-B1": { odia: "୨. ଏହି ବ୍ୟକ୍ତି SIR ରେ ଜଣେ ପିତା / ମାତାଙ୍କ ସହିତ ସମ୍ପର୍କୀତ ହୋଇଛନ୍ତି, ଯାହାଙ୍କ ବୟସ ବ୍ୟବଧାନ ୧୫ ବର୍ଷରୁ କମ୍ ଅଟେ ଏବଂ ତାହା ସଠିକ୍ ପ୍ରତୀତ ହେଉନାହିଁ ।", eng: "This individual is linked with a parent in the last SIR with an age gap of less than 15 years, which does not appear correct." },
+            "L-B2": { odia: "୩. ଏହି ବ୍ୟକ୍ତି ଗତ SIR ରେ ଜଣେ ପିତା / ମାତାଙ୍କ ସହିତ ସମ୍ପର୍କୀତ ହୋଇଛନ୍ତି, ଯାହାଙ୍କ ବୟସ ବ୍ୟବଧାନ ୫୦ ବର୍ଷରୁ ଅଧିକ ଅଟେ ଏବଂ ତାହା ସଠିକ୍ ପ୍ରତୀତ ହେଉନାହିଁ ।", eng: "This individual is linked with a parent in the last SIR with an age gap of more than 50 years, which does not appear correct." },
+            "L-B3": { odia: "୪. ଏହି ବ୍ୟକ୍ତି ଗତ SIR ରେ ଜଣେ ଜେଜେ ବାପା / ଜେଜେ ମା ସହିତ ସମ୍ପର୍କୀତ ହୋଇଛନ୍ତି, ଯାହାଙ୍କ ବୟସ ବ୍ୟବଧାନ ୪୦ ବର୍ଷରୁ କମ୍ ଅଟେ ଏବଂ ତାହା ସଠିକ୍ ପ୍ରତୀତ ହେଉନାହିଁ ।", eng: "This individual is linked with a grandparent in the last SIR with an age gap of less than 40 years, which does not appear correct." },
+            "L-B4": { odia: "୫. ଏହି ବ୍ୟକ୍ତି ଗତ SIR ରେ ସେହି ପିତା / ମାତାଙ୍କ ସହିତ ସମ୍ପର୍କୀତ ହୋଇଛନ୍ତି, ଯାହାଙ୍କ ସହିତ ଅନ୍ୟ ବ୍ୟକ୍ତିମାନେ ମଧ୍ୟ ସମ୍ପର୍କୀତ ଥିବା ଦାବି କରିଛନ୍ତି । ଏହି ପରିପ୍ରେକ୍ଷୀରେ ଦୁଇ / ଏକାଧିକ ଭାଇ ଭଉଣୀ ମଧ୍ୟରେ ବୟସ ବ୍ୟବଧାନ ସଠିକ୍ ନଥିବା ଭଳି ପ୍ରତୀତ ହେଉଛି ।", eng: "This individual is linked with the same father/mother in last SIR who has been claimed by other individuals also. Please note that age gap between the two siblings does not appear correct." },
+            "L-B5": { odia: "୬. ଏହି ବ୍ୟକ୍ତି ଗତ SIR ର ଭୋଟର ତାଲିକାରେ ଅନ୍ତର୍ଭୁକ୍ତ ଥିବା ଦାବି କରିଛନ୍ତି, କିନ୍ତୁ ବର୍ତ୍ତମାନର ଭୋଟର ତାଲିକାରେ ଓ ଗତ SIR ରେ ଭାଇ/ଭଉଣୀଙ୍କ ବୟସ ବ୍ୟବଧାନ ସଠିକ୍ ପ୍ରତୀତ ହେଉନାହିଁ ।", eng: "Sibling age gap anomaly identified based on the previous SIR and current eRoll data." },
+            "L-C1": { odia: "୭. ଏହି ବ୍ୟକ୍ତି ବର୍ତ୍ତମାନର ଭୋଟର ତାଲିକାରେ ପିତାଙ୍କ ସହିତ ସମ୍ପର୍କୀତ ଥିବାବେଳେ ଗତ SIR ରେ ମାତାଙ୍କ ସହିତ ସମ୍ପର୍କୀତ ଥିବା ଦର୍ଶାଯାଇଛି ଯାହାକି ସନ୍ଦେହଜନକ ଅଟେ।", eng: "This individual is linked with father in the current eroll but with the mother in the last SIR which appears suspicious." },
+            "L-C2": { odia: "୮. ଏହି ବ୍ୟକ୍ତି ବର୍ତ୍ତମାନର ଭୋଟର ତାଲିକାରେ ପିତାଙ୍କ ସହିତ ସମ୍ପର୍କୀତ ଥିବାବେଳେ, ଗତ SIR ରେ ସ୍ୱାମୀଙ୍କ ସହିତ ସମ୍ପର୍କୀତ ଥିବା ଦର୍ଶାଯାଇଛି ଯାହାକି ସଠିକ୍ ପ୍ରତୀତ ହେଉନାହିଁ ।", eng: "This individual is linked with a father in the current eroll but with the husband in the last SIR which appears incorrect." },
+            "L-D": { odia: "୯. ଏହି ବ୍ୟକ୍ତିଙ୍କୁ ଏକାଧିକ ବ୍ୟକ୍ତିଙ୍କ ସହିତ ସନ୍ତାନ ଭାବେ ସମ୍ପର୍କ ଦର୍ଶାଯାଇଛି, ଯାହାକୁ ଅନ୍ୟ ନଅ ଜଣ ବାପା/ମାଆ/ଜେଜେବାପା/ଜେଜେମା ଦାବି କରିଛନ୍ତି, ଯାହା ଏକ ସମ୍ଭାବ୍ୟ ଭୁଲ୍ ମେଳକ ରୂପେ ପ୍ରତୀୟମାନ ।", eng: "This individual is linked as progeny with someone who is also claimed by nine others as parent/grandparent, giving suspicion of a likely incorrect match." },
+            "L-E1": { odia: "୧୦. ଏହି ବ୍ୟକ୍ତି ଗତ SIR ରେ ଜଣେ ପିତା ବା ମାତାଙ୍କ ସହିତ ସମ୍ପର୍କୀତ ଥିବାବେଳେ ବର୍ତ୍ତମାନର ଭୋଟର ତାଲିକାରେ ଥିବା ପିତା ବା ମାତାଙ୍କ ଠାରୁ ଭିନ୍ନ ପ୍ରତୀତ ହେଉଛନ୍ତି ।", eng: "This individual is linked with a parent in the last SIR that appears to be different from the parent in the current eRoll." },
+            "L-E2": { odia: "୧୧. ଏହି ବ୍ୟକ୍ତି ଗତ SIR ର ଭୋଟର ତାଲିକାରେ ଉପସ୍ଥିତ ଥିବା ଦାବି କରିଛନ୍ତି, କିନ୍ତୁ ବର୍ତ୍ତମାନର ଭୋଟର ତାଲିକାରେ ଥିବା ପିତାଙ୍କ ନାମ ଗତ SIR ରେ ଥିବା ପିତାଙ୍କ ନାମ ଠାରୁ ଭିନ୍ନ ପ୍ରତୀତ ହେଉଅଛି ।", eng: "This individual has claimed to be present in the eroll of last SIR, however the name of the father in current eroll appears to be different from the name of the father in the last SIR." },
+            "L-E3": { odia: "୧୨. ଏହି ବ୍ୟକ୍ତି ଗତ SIR ର ଭୋଟର ତାଲିକାରେ ଉପସ୍ଥିତ ଥିବା ଦାବି କରିଛନ୍ତି, କିନ୍ତୁ ବର୍ତ୍ତମାନର ଭୋଟର ତାଲିକାରେ ସ୍ୱାମୀଙ୍କ ନାମ, ଗତ SIR ରେ ଥିବା ସ୍ୱାମୀଙ୍କ ନାମ ଠାରୁ ଭିନ୍ନ ପ୍ରତୀତ ହେଉଅଛି ।", eng: "Husband name mismatch between current eRoll and last SIR." },
+            "L-E4": { odia: "୧୩. ଏହି ବ୍ୟକ୍ତି ଗତ SIR ର ଭୋଟର ତାଲିକାରେ ଉପସ୍ଥିତ ଥିବା ଦାବି କରିଛନ୍ତି, କିନ୍ତୁ ବର୍ତ୍ତମାନର ଭୋଟର ତାଲିକାରେ ସମ୍ପର୍କୀୟଙ୍କ ନାମ, ଗତ SIR ରେ ଥିବା ସମ୍ପର୍କୀୟଙ୍କ ନାମ ଠାରୁ ଭିନ୍ନ ପ୍ରତୀତ ହେଉଅଛି ।", eng: "Relative name mismatch between current eRoll and last SIR." },
+            "LD-": { odia: "୯. ଏହି ବ୍ୟକ୍ତିଙ୍କୁ ଏକାଧିକ ବ୍ୟକ୍ତିଙ୍କ ସହିତ ସନ୍ତାନ ଭାବେ ସମ୍ପର୍କ ଦର୍ଶାଯାଇଛି, ଯାହାକୁ ଅନ୍ୟ ନଅ ଜଣ ବାପା/ମାଆ/ଜେଜେବାପା/ଜେଜେମା ଦାବି କରିଛନ୍ତି, ଯାହା ଏକ ସମ୍ଭାବ୍ୟ ଭୁଲ୍ ମେଳକ ରୂପେ ପ୍ରତୀୟମାନ ।", eng: "This individual is linked as progeny with someone who is also claimed by nine others as parent/grandparent, giving suspicion of a likely incorrect match." }
+        };
+
+        // --- FULL DATA (123) ---
+        const voterData = [
+            { slno: "1", epic: "SUJ1158062", name: "MILU BARIK", category: "PROGENY", relName: "PRABIR BARIK", relation: "Husband", code: "L-B4" },
+            { slno: "2", epic: "SUJ1157536", name: "NIKUNJA MADHAB ROUT", category: "PROGENY", relName: "NILAMANI ROUT", relation: "Father", code: "L-E1" },
+            { slno: "3", epic: "SUJ1738020", name: "SULOCHANA BEHERA", category: "PROGENY", relName: "BHASKAR BEHERA", relation: "Husband", code: "L-D" },
+            { slno: "4", epic: "SUJ1014620", name: "LIJARANI BEHERA", category: "PROGENY", relName: "DIBAKAR BEHERA", relation: "Husband", code: "L-B4" },
+            { slno: "5", epic: "SUJ1138163", name: "SAINA BEGAM", category: "PROGENY", relName: "AMIR KHAN", relation: "Husband", code: "L-D" },
+            { slno: "6", epic: "SUJ0934091", name: "MANASI BARIK", category: "PROGENY", relName: "LAXMIDHAR BARIK", relation: "Husband", code: "L-D" },
+            { slno: "7", epic: "JYR2239812", name: "ANUPAMA MALLA", category: "PROGENY", relName: "SUKANTA KUMAR M", relation: "Husband", code: "L-B2" },
+            { slno: "8", epic: "OR/07/053/330557", name: "PRAKASH MALIK", category: "SELF", relName: "AMARESWAR MALIK", relation: "Father", code: "L-A & L-E2" },
+            { slno: "9", epic: "SUJ1014638", name: "PUPUNI MALIK", category: "PROGENY", relName: "KAILASH MALIK", relation: "Father", code: "L-E1 & L-B2" },
+            { slno: "10", epic: "SUJ1267491", name: "BISWAJIT ROUT", category: "PROGENY", relName: "KRUSHNA CHANDRA", relation: "Father", code: "L-E1" },
+            { slno: "11", epic: "SUJ1549898", name: "RUMA ROUT", category: "SELF", relName: "HARIHAR ROUT", relation: "Husband", code: "L-A" },
+            { slno: "12", epic: "OR/07/053/330587", name: "NILAMANI ROUT", category: "SELF", relName: "GUNANIDHI ROUT", relation: "Father", code: "L-A & L-E2" },
+            { slno: "13", epic: "SUJ0127811", name: "KUNILATA ROUT", category: "SELF", relName: "NILAMANI ROUT", relation: "Husband", code: "L-A" },
+            { slno: "14", epic: "SUJ0428243", name: "NARMADA RAUTARA", category: "PROGENY", relName: "ABHAYA RAUTARA", relation: "Husband", code: "L-B2" },
+            { slno: "15", epic: "SUJ1712728", name: "SUKANTI BARIK", category: "PROGENY", relName: "NIRANJAN BARIK", relation: "Husband", code: "L-B1" },
+            { slno: "16", epic: "SUJ1138338", name: "SUSHREE NIBEDITA BARIK", category: "PROGENY", relName: "NIIRANJANA BEHERA", relation: "Father", code: "L-E1" },
+            { slno: "17", epic: "SUJ0154963", name: "PRANATI BARIK", category: "SELF", relName: "BASUDEV BARIK", relation: "Husband", code: "L-A" },
+            { slno: "18", epic: "SUJ1139161", name: "SWARGASIMA MOHANTY", category: "PROGENY", relName: "AISWARYA BARIKI", relation: "Husband", code: "L-D" },
+            { slno: "19", epic: "OR/07/053/330650", name: "PANKAJ CHARAN JENA", category: "SELF", relName: "BALAKRUSHNA JENA", relation: "Father", code: "L-A" },
+            { slno: "20", epic: "SUJ0127852", name: "AJAY KUMAR JENA", category: "PROGENY", relName: "PANKAJACHARAN JE", relation: "Father", code: "L-E1" },
+            { slno: "21", epic: "SUJ0799536", name: "SANDHYARANI BISWAL", category: "PROGENY", relName: "AMIYA JENA", relation: "Husband", code: "L-B4" },
+            { slno: "22", epic: "SUJ0919100", name: "BANDANA JENA", category: "PROGENY", relName: "AJAYA KUMAR JENA", relation: "Husband", code: "L-B3" },
+            { slno: "23", epic: "SUJ1238161", name: "JASMIN PRADHAN", category: "PROGENY", relName: "ALOK PRADHAN", relation: "Father", code: "L-E1" },
+            { slno: "24", epic: "SUJ1279983", name: "BANALATA BISWAL", category: "SELF", relName: "CHITRASEN BISWAL", relation: "Husband", code: "L-A" },
+            { slno: "25", epic: "SUJ1232891", name: "KALYANI BISWAL", category: "PROGENY", relName: "SURENDRA SWAIN", relation: "Husband", code: "L-D" },
+            { slno: "26", epic: "SUJ0546937", name: "UPAMA PATRA", category: "PROGENY", relName: "UPENDRA PATRA", relation: "Husband", code: "L-B2" },
+            { slno: "27", epic: "SUJ0154914", name: "PARVEEN NESA", category: "PROGENY", relName: "SALIM SA", relation: "Husband", code: "L-B4" },
+            { slno: "28", epic: "SUJ0428441", name: "JAJATI KESHARI MALLA", category: "PROGENY", relName: "MAHENDRA MALL", relation: "Father", code: "L-E1" },
+            { slno: "29", epic: "SUJ0337261", name: "HASANA BEGAM", category: "PROGENY", relName: "SEK ABADUL JALIL", relation: "Father", code: "L-D" },
+            { slno: "30", epic: "SUJ0336982", name: "MUNATAJ KHAN", category: "PROGENY", relName: "YUNIS KHAN", relation: "Father", code: "L-D" },
+            { slno: "31", epic: "SUJ0230565", name: "MAHENDRA MALLA", category: "SELF", relName: "PHAGU MALLA", relation: "Father", code: "L-A & L-E2" },
+            { slno: "32", epic: "SUJ1450378", name: "BANITA KUMARI DEI", category: "SELF", relName: "MAHENDRA MALLA", relation: "Husband", code: "L-A" },
+            { slno: "33", epic: "SUJ0154880", name: "NIRANJAN MALLA", category: "PROGENY", relName: "MAHENDRA MALLA", relation: "Father", code: "L-E1" },
+            { slno: "34", epic: "SUJ1300235", name: "RAKIRAJ MALLA", category: "PROGENY", relName: "PRABIR KUMAR MAL", relation: "Father", code: "L-E1" },
+            { slno: "35", epic: "JYR2239267", name: "SIDDIK KHAN", category: "SELF", relName: "MANGA KHAN", relation: "Father", code: "L-A" },
+            { slno: "36", epic: "SUJ0547158", name: "SAJO KHAN", category: "PROGENY", relName: "ABAS KHAN", relation: "Father", code: "L-B3" },
+            { slno: "37", epic: "SUJ0799791", name: "ASIK KHAN", category: "PROGENY", relName: "ABAS KHAN", relation: "Father", code: "L-B4" },
+            { slno: "38", epic: "SUJ0918391", name: "KARISMA BIBI", category: "PROGENY", relName: "ASIK KHAN", relation: "Husband", code: "L-B4" },
+            { slno: "39", epic: "JYR2239648", name: "RAHIDA BIBI", category: "PROGENY", relName: "HANIP KHAN", relation: "Husband", code: "L-B1 & L-D" },
+            { slno: "40", epic: "SUJ0386516", name: "DULARI BIBI", category: "PROGENY", relName: "KABIR KHAN", relation: "Husband", code: "L-D" },
+            { slno: "41", epic: "SUJ0799874", name: "TASKIN BIBI", category: "PROGENY", relName: "OHID KHAN", relation: "Husband", code: "L-D" },
+            { slno: "42", epic: "SUJ1223197", name: "APSANA BEGUM", category: "PROGENY", relName: "SUNIL KHAN", relation: "Husband", code: "L-B4" },
+            { slno: "43", epic: "SUJ1478601", name: "SAHINA BEGUM", category: "PROGENY", relName: "AMIR KHAN", relation: "Husband", code: "L-D" },
+            { slno: "44", epic: "SUJ0799726", name: "JAMIR KHAN", category: "PROGENY", relName: "FAKU KHAN", relation: "Father", code: "L-E1" },
+            { slno: "45", epic: "SUJ1278779", name: "CHAN KHAN", category: "PROGENY", relName: "YAKUB KHAN", relation: "Father", code: "L-B4" },
+            { slno: "46", epic: "SUJ1388354", name: "NURJAHAN BEGUM", category: "PROGENY", relName: "TAMIR KHAN", relation: "Husband", code: "L-D" },
+            { slno: "47", epic: "SUJ1023340", name: "HAMIR KHAN", category: "PROGENY", relName: "YAKUB KHAN", relation: "Father", code: "L-B4" },
+            { slno: "48", epic: "SUJ0799478", name: "KHURSIT KHAN", category: "PROGENY", relName: "МЕНЕВООВ KHAN", relation: "Father", code: "L-B4" },
+            { slno: "49", epic: "SUJ0799411", name: "SABNAM NESHA", category: "PROGENY", relName: "МЕНЕВООВ KHAN", relation: "Father", code: "L-B4" },
+            { slno: "50", epic: "JYR1422344", name: "SK AJAMAT", category: "SELF", relName: "SK KAIFAT", relation: "Father", code: "L-A" },
+            { slno: "51", epic: "SUJ1449669", name: "SK IRFAN", category: "PROGENY", relName: "SK DAUD", relation: "Father", code: "L-B4" },
+            { slno: "52", epic: "SUJ0154989", name: "SANJIDID BIBI", category: "PROGENY", relName: "ABU SA", relation: "Husband", code: "L-B1" },
+            { slno: "53", epic: "SUJ0767285", name: "RIKIJA BIBI", category: "PROGENY", relName: "SK MUJHAR", relation: "Husband", code: "L-B4" },
+            { slno: "54", epic: "SUJ1743178", name: "MUDA BIBI", category: "PROGENY", relName: "KALA KHAN", relation: "Husband", code: "L-B3" },
+            { slno: "55", epic: "SUJ0547307", name: "SAHISTA BIBI", category: "PROGENY", relName: "JABIR KHAN", relation: "Husband", code: "L-B1" },
+            { slno: "56", epic: "SUJ0547240", name: "ABID KHAN", category: "PROGENY", relName: "ESIMAIL KHAN", relation: "Father", code: "L-E1" },
+            { slno: "57", epic: "OR/07/053/332102", name: "MINA BEWA", category: "SELF", relName: "ISMAIL KHAN", relation: "Husband", code: "L-A" },
+            { slno: "58", epic: "JYR2239457", name: "ISALAM KHAN", category: "SELF", relName: "BERAM KHAN", relation: "Father", code: "L-A" },
+            { slno: "59", epic: "SUJ0799809", name: "SULEMAN KHAN", category: "PROGENY", relName: "ISLAM KHAN", relation: "Father", code: "L-E1" },
+            { slno: "60", epic: "SUJ0799551", name: "JAKIR KHAN", category: "PROGENY", relName: "ANAWAR KHAN", relation: "Father", code: "L-B4" },
+            { slno: "61", epic: "SUJ0934315", name: "FOUZIYA AFFRIN", category: "PROGENY", relName: "NASIR UDIN SHA", relation: "Husband", code: "L-B2 & L-B4" },
+            { slno: "62", epic: "SUJ1308246", name: "FAYAZ SHAH", category: "PROGENY", relName: "AZEEM SHAH", relation: "Father", code: "L-E1" },
+            { slno: "63", epic: "SUJ0799734", name: "MOSINA LESA", category: "PROGENY", relName: "KALIM SHA", relation: "Husband", code: "LD-" },
+            { slno: "64", epic: "SUJ1447853", name: "PHARATUN BIBI", category: "SELF", relName: "EKARAM SA", relation: "Husband", code: "L-D" },
+            { slno: "65", epic: "SUJ1223247", name: "SAJUN NESHAN", category: "PROGENY", relName: "JALIL SHA", relation: "Father", code: "L-B4" },
+            { slno: "66", epic: "SUJ0547091", name: "TAJIMUN BIBI", category: "PROGENY", relName: "SAJAN SHA", relation: "Husband", code: "L-B1" },
+            { slno: "67", epic: "JYR2239358", name: "SEK LATIPHAR RAHEMAN", category: "PROGENY", relName: "SEK ABUDUL", relation: "Father", code: "L-D" },
+            { slno: "68", epic: "SUJ0799593", name: "SK HABIBAR RAHMAN", category: "PROGENY", relName: "SHEK ABDUL JALIL", relation: "Father", code: "L-D" },
+            { slno: "69", epic: "JYR2239341", name: "WAHID KHAN", category: "PROGENY", relName: "CHHAKU KHAN", relation: "Father", code: "L-D" },
+            { slno: "70", epic: "JYR2239473", name: "FARID KHAN", category: "PROGENY", relName: "CHHAKU KHAN", relation: "Father", code: "L-D" },
+            { slno: "71", epic: "SUJ0154955", name: "SAGEER KHAN", category: "PROGENY", relName: "CHHAKU KHAN", relation: "Father", code: "L-B2 & L-D" },
+            { slno: "72", epic: "SUJ0785311", name: "SAMSARA BEGUM", category: "PROGENY", relName: "TAHIR KHAN", relation: "Husband", code: "L-B1" },
+            { slno: "73", epic: "SUJ0428334", name: "NAZIR KHAN", category: "PROGENY", relName: "CHHAKU KHAN", relation: "Father", code: "L-B2 & L-D" },
+            { slno: "74", epic: "OR/07/053/332118", name: "INUS KHAN", category: "SELF", relName: "BULA KHAN", relation: "Father", code: "L-A" },
+            { slno: "75", epic: "SUJ0785352", name: "MUNATAJ KHAN", category: "PROGENY", relName: "INUSU KHAN", relation: "Father", code: "L-E1 & L-D" },
+            { slno: "76", epic: "SUJ1139138", name: "AKALIMA BEGUM", category: "PROGENY", relName: "IDRISH KHAN", relation: "Husband", code: "L-D" },
+            { slno: "77", epic: "SUJ1139120", name: "PRACHHANA SWAIN", category: "PROGENY", relName: "DURGAPRASAD PRAD", relation: "Husband", code: "L-B4" },
+            { slno: "78", epic: "SUJ0127969", name: "ASHOK KUMAR PRADHAN", category: "SELF", relName: "AMARESWAR PRADH", relation: "Father", code: "L-A" },
+            { slno: "79", epic: "SUJ1139054", name: "BISHNU PRASAD PRADHA", category: "PROGENY", relName: "ASHOK KUMAR PRAD", relation: "Father", code: "L-E1" },
+            { slno: "80", epic: "SUJ1447879", name: "LATA DEI", category: "SELF", relName: "RAMESH PRADHAN", relation: "Husband", code: "L-A" },
+            { slno: "81", epic: "SUJ1511765", name: "SUJATA BISWAL", category: "PROGENY", relName: "CHANDRAKANT PRA", relation: "Husband", code: "L-B4" },
+            { slno: "82", epic: "JYR1445030", name: "LAXMIPRIYA BHOL", category: "SELF", relName: "NARESH CHANDRA B", relation: "Husband", code: "L-A" },
+            { slno: "83", epic: "SUJ0932392", name: "SANJUKTA BHOLA", category: "PROGENY", relName: "BRAHMANANDA BHO", relation: "Father", code: "L-B4" },
+            { slno: "84", epic: "SUJ0934067", name: "RUPALI BHOLA", category: "PROGENY", relName: "BRAHMANANDA BHO", relation: "Father", code: "L-B4" },
+            { slno: "85", epic: "SUJ1139039", name: "ISWAR SAHOO", category: "PROGENY", relName: "KUMAR SAHOO", relation: "Father", code: "L-B4" },
+            { slno: "86", epic: "SUJ1372929", name: "SANKAR SAHOO", category: "PROGENY", relName: "KUMAR SAHOO", relation: "Father", code: "L-B4" },
+            { slno: "87", epic: "SUJ1265305", name: "LOPAMUDRA SAHOO", category: "PROGENY", relName: "ISWAR SAHO0", relation: "Husband", code: "L-B4" },
+            { slno: "88", epic: "SUJ1056936", name: "AKLIMA BIBI", category: "PROGENY", relName: "SAKIL KHAN", relation: "Husband", code: "L-D" },
+            { slno: "89", epic: "SUJ0547208", name: "PRASANTA SWAIN", category: "PROGENY", relName: "BHRAMAR SWAIN", relation: "Father", code: "L-E1" },
+            { slno: "90", epic: "SUJ1615566", name: "SMT SABITA DEVI", category: "SELF", relName: "UPENDRA NATH MA", relation: "Husband", code: "L-A" },
+            { slno: "91", epic: "SUJ0547661", name: "MONALIN SWAIN", category: "PROGENY", relName: "DILLIP KUMAR SWAI", relation: "Father", code: "L-B4" },
+            { slno: "92", epic: "SUJ1495183", name: "JEMA PADHIHARI", category: "SELF", relName: "MANGULI PADHIARI", relation: "Husband", code: "L-A" },
+            { slno: "93", epic: "SUJ0799643", name: "JHUNA PADHIARY", category: "PROGENY", relName: "MAHENDRA PADHIA", relation: "Husband", code: "L-B1" },
+            { slno: "94", epic: "SUJ0918300", name: "JITENDRA PADHIARY", category: "PROGENY", relName: "MAMAGULI PADHIAI", relation: "Father", code: "L-B4" },
+            { slno: "95", epic: "SUJ1465467", name: "BAISHALI JEΝΑ", category: "PROGENY", relName: "SAUBHAGYA RANJAN", relation: "Husband", code: "L-B4" },
+            { slno: "96", epic: "SUJ1569268", name: "TUKUNA MALLA", category: "PROGENY", relName: "LAKSHMAN MALLA", relation: "Father", code: "L-B2" },
+            { slno: "97", epic: "SUJ1193770", name: "MANORANJAN MALLA", category: "PROGENY", relName: "RATNAKAR MALLA", relation: "Father", code: "L-B4" },
+            { slno: "98", epic: "SUJ0547109", name: "GAYATRI SWAIN", category: "PROGENY", relName: "SUSANTA KUMAR SW", relation: "Husband", code: "L-B4" },
+            { slno: "99", epic: "SUJ0547224", name: "BIBHUTI BHUSHAN SWAIN", category: "PROGENY", relName: "MANUDHAR SWAIN", relation: "Father", code: "L-E1" },
+            { slno: "100", epic: "SUJ0918938", name: "SAROJINI SWAIN", category: "PROGENY", relName: "BAIBANTA KUMAR S", relation: "Husband", code: "L-B2" },
+            { slno: "101", epic: "SUJ0547232", name: "KHIRENDRA KUMAR SWAL", category: "PROGENY", relName: "MANUDHAR SWAIN", relation: "Father", code: "L-E1" },
+            { slno: "102", epic: "SUJ1139062", name: "SUNIL KHATΟΙ", category: "PROGENY", relName: "TUKUNA KHATOI", relation: "Father", code: "L-E1" },
+            { slno: "103", epic: "OR/07/053/332418", name: "BIDULATA BHOI", category: "SELF", relName: "PRIYANATH BHOL", relation: "Husband", code: "L-A" },
+            { slno: "104", epic: "SUJ0155069", name: "SANJIB KUMAR MALA", category: "PROGENY", relName: "DHRUB MALA", relation: "Father", code: "L-E1" },
+            { slno: "105", epic: "SUJ0799700", name: "KABITA PRADHAN", category: "PROGENY", relName: "GOUTAM PRADHAN", relation: "Husband", code: "L-B4" },
+            { slno: "106", epic: "SUJ0547133", name: "RASMIKANTA SAHOO", category: "PROGENY", relName: "BRAJAKISHOR SAHOO", relation: "Father", code: "L-B4" },
+            { slno: "107", epic: "SUJ0547265", name: "SOUMYAKANTA SAHOO", category: "PROGENY", relName: "BRAJAKISHOR SAHOO", relation: "Father", code: "L-B4" },
+            { slno: "108", epic: "SUJ0428318", name: "TIKINA KHAΤΟΙ", category: "PROGENY", relName: "RABINDRA KHATOI", relation: "Husband", code: "L-B2" },
+            { slno: "109", epic: "SUJ1449651", name: "MADHUSMITA PRADHAN", category: "PROGENY", relName: "SIBA PRADHAN", relation: "Husband", code: "L-B4" },
+            { slno: "110", epic: "SUJ0918755", name: "KABITARANI PRADHAN", category: "PROGENY", relName: "SACHINDRANATH PRI", relation: "Father", code: "L-B4" },
+            { slno: "111", epic: "SUJ0918664", name: "BABITARANI PRADHAN", category: "PROGENY", relName: "SACHINDRANATH PR", relation: "Father", code: "L-B4" },
+            { slno: "112", epic: "SUJ1002815", name: "GITANJALI PRADHAN", category: "PROGENY", relName: "CHHABINDRA PRADH", relation: "Father", code: "L-E1" },
+            { slno: "113", epic: "SUJ0931733", name: "MALATI MATI", category: "PROGENY", relName: "SANJAYA KUMAR MA", relation: "Husband", code: "L-D" },
+            { slno: "114", epic: "SUJ0230607", name: "ARUN CHANDRA HATI", category: "SELF", relName: "KAILASH HATI", relation: "Father", code: "L-A" },
+            { slno: "115", epic: "SUJ0386680", name: "KAUSHALYA MALLA", category: "PROGENY", relName: "SUNDAR MALLA", relation: "Husband", code: "L-B1" },
+            { slno: "116", epic: "SUJ0230631", name: "TAHIR KHAN", category: "PROGENY", relName: "CHHAKU KHAN", relation: "Father", code: "L-D" },
+            { slno: "117", epic: "SUJ1257757", name: "AFASANA BIBI", category: "PROGENY", relName: "BITUN KHAN", relation: "Husband", code: "L-B4" },
+            { slno: "118", epic: "SUJ1563980", name: "JITENDRA PADHIARI", category: "PROGENY", relName: "MANGULI PADHIARI", relation: "Father", code: "L-B4" },
+            { slno: "119", epic: "SUJ1457696", name: "NAZMA KHATUN", category: "PROGENY", relName: "SHAKH JAHIR", relation: "Husband", code: "L-B2" },
+            { slno: "120", epic: "SUJ1594563", name: "LAXMIPRIYA ROUT", category: "PROGENY", relName: "RABINDRA ROUT", relation: "Father", code: "L-E1 & L-B2" },
+            { slno: "121", epic: "SUJ1596683", name: "RAJALAXMI SAHOO", category: "PROGENY", relName: "RAJAKISHOR KHATOI", relation: "Husband", code: "L-B4" },
+            { slno: "122", epic: "SUJ1630813", name: "SONALI SWAIN", category: "PROGENY", relName: "BISWAJIT ROUT", relation: "Husband", code: "L-B4" },
+            { slno: "123", epic: "SUJ1632140", name: "SK IRFAN", category: "PROGENY", relName: "SK DAUD", relation: "Father", code: "L-B4" }
+        ];
+
+        // --- RENDER ---
+        function renderVoters(data) {
+            const tbody = document.getElementById('voterTableBody');
+            tbody.innerHTML = '';
+            data.forEach(v => {
+                let badgesHTML = '';
+                let codes = v.code.split('&').map(c => c.trim());
+                codes.forEach(c => {
+                    badgesHTML += `<span class="anomaly-badge" onclick="showAnomaly('${c}')">${c}</span>`;
+                });
+
+                tbody.innerHTML += `<tr>
+                    <td class="slno-cell">${v.slno}</td>
+                    <td class="epic-code">${v.epic}</td>
+                    <td><strong>${v.name}</strong></td>
+                    <td>${v.category}</td>
+                    <td>${v.relName}</td>
+                    <td>${v.relation}</td>
+                    <td><div class="badge-group">${badgesHTML}</div></td>
+                </tr>`;
+            });
+        }
+
+        function searchVoters() {
+            const q = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = voterData.filter(v =>
+                v.slno.toLowerCase().includes(q) ||
+                v.epic.toLowerCase().includes(q) ||
+                v.name.toLowerCase().includes(q)
+            );
+            renderVoters(filtered);
+        }
+
+        function showAnomaly(codeStr) {
+            const detail = anomalyDetails[codeStr];
+            const modalTitle = document.getElementById('modalTitle');
+            const modalBody = document.getElementById('modalBody');
+
+            if (detail) {
+                modalTitle.innerText = `${codeStr} · Anomaly reason`;
+                modalBody.innerHTML = `
+                    <div class="anomaly-detail-box">
+                        <div class="odia-text">${detail.odia}</div>
+                        <div class="eng-text"><b>Translation:</b> ${detail.eng}</div>
+                    </div>
+                `;
+            } else {
+                modalTitle.innerText = `Code ${codeStr}`;
+                modalBody.innerHTML = `<p style="padding: 12px 0; color: #a00;">Details for <b>${codeStr}</b> are not available.</p>`;
+            }
+            document.getElementById('anomalyModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('anomalyModal').style.display = 'none';
+        }
+
+        window.onclick = function(e) {
+            const modal = document.getElementById('anomalyModal');
+            if (e.target === modal) modal.style.display = 'none';
+        }
+
+        function toggleMenu() {
+            document.getElementById('sideMenu').classList.toggle('active');
+        }
+
+        function navigate(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            if (document.getElementById('sideMenu').classList.contains('active')) toggleMenu();
+        }
+
+        // init
+        renderVoters(voterData);
+    </script>
+</body>
+</html>
